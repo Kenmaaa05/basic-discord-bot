@@ -61,7 +61,8 @@ COMMAND_CHAR = config['settings'].get('command_prefix', '!')
 COMMANDS = [section[8:] for section in config if section.startswith('command.')]
 print(f'COMMANDS: {COMMANDS}')
 
-GREETINGS = config['settings'].get('greetings', 'hello|hi').split('|')
+GREETINGS = [greeting.lower() for greeting in config['settings'].get('greetings', 'hello|hi|hey').split('|')]
+# Made sure to get the greeting from the list and convert to lowercase using greeting.lower() and default ot hello|hi|hey.
 
 # If any of these variables aren't defined, print an error and quit
 if TOKEN == None or TOKEN == '':
@@ -97,13 +98,16 @@ async def on_ready():
 
     guild = client.get_guild(GUILD_ID)
 
-    print(
-        f'{client.user} has connected to the guild:\n'
-        f'Name: {guild.name}, ID: {guild.id}'
-    )
+    if guild is None:
+        print("Bot isn't connected to the guild. Please check the guild ID.")
+    else:
+        print(
+            f'{client.user} has connected to the guild:\n'
+            f'Name: {guild.name}, ID: {guild.id}'
+        )
 
-    members = '\n - '.join([member.name for member in guild.members])
-    print(f'Guild members:\n - {members}')
+        members = '\n - '.join([member.name for member in guild.members])
+        print(f'Guild members:\n - {members}')
 
 # Runs whenever a member joins
 @client.event
